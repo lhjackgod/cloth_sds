@@ -1,0 +1,26 @@
+project_root: step3
+
+smplx:
+  mesh_path: step3/data/smplx/generated/smplx_template.obj
+  part_labels_path: step3/data/smplx/generated/part_labels.json
+  uv_npz_path: step3/data/smplx/generated/uv_data.npz
+  source_model_path: step3/data/smplx/source/models/smplx/SMPLX_NEUTRAL.npz
+  source_uv_obj: step3/data/smplx/source/smplxuv/smplx_uv_2023.obj
+  source_uv_npz: step3/data/smplx/source/smplxuv/smplx_uv_2023.npz
+  source_uv_texture: step3/data/smplx/source/smplxuv/smplx_uv_2023.png
+  allow_dummy_fallback: true
+
+uv:
+  source_dir: step3/data/uv/source
+  generated_dir: step3/data/uv/generated
+  uv_mask_dir: step3/data/uv/uv_masks
+
+templates:
+  source_dir: step3/data/templates/source
+  generated_dir: step3/data/templates/generated
+
+id_masks:
+  output_dir: step3/data/id_masks
+
+parte:
+  smplx_vert_segmentation: PARTE_RELEASE/data/body_data/smplx_vert_segmentation.json

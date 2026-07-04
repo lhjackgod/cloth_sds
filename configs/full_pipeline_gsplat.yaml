@@ -1,0 +1,35 @@
+stage1:
+  data_paths_config: step3/configs/data_paths.yaml
+  id_mask_rules_config: step3/configs/id_mask_rules.yaml
+  smplx_mesh_path: step3/data/smplx/generated/smplx_template.obj
+  part_labels_path: step3/data/smplx/generated/part_labels.json
+  allow_dummy_smplx_fallback: true
+  id_mask_output_dir: step3/data/id_masks
+  prompt_parser: rule
+  num_body_samples: 1200
+  num_cloth_samples: 600
+  cloth_offset_along_normal: 0.025
+  initial_scale: 0.018
+  render_resolution: 96
+  renderer_backend: gsplat
+  camera_fov_degrees: 49.1
+  near_plane: 0.01
+  far_plane: 100.0
+  gsplat_packed: false
+  gsplat_rasterize_mode: classic
+  total_iters: 1
+  batch_size: 1
+  lr: 0.02
+  save_interval: 10
+stage2:
+  texture_resolution: 512
+  render_resolution: 256
+  steps: 50
+  batch_size: 1
+  lr: 0.01
+  save_interval: 25
+  lambda_sat: 0.1
+  lambda_tv: 0.01
+  lambda_material: 0.05
+  lambda_relight: 0.1
+  saturation_threshold: 0.75

@@ -1,0 +1,12 @@
+texture_resolution: 512
+render_resolution: 256
+steps: 50
+batch_size: 1
+lr: 0.01
+save_interval: 25
+lambda_sat: 0.1
+lambda_tv: 0.01
+lambda_material: 0.05
+lambda_relight: 0.1
+saturation_threshold: 0.75
+sds_mode: dummy

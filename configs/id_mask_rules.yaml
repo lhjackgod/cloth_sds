@@ -1,0 +1,51 @@
+body_up_axis: y
+
+parts:
+  forced_body:
+    - head
+    - neck
+    - left_hand
+    - right_hand
+    - left_foot
+    - right_foot
+
+garments:
+  upper:
+    base:
+      - torso
+    short_sleeve:
+      - left_upper_arm
+      - right_upper_arm
+    long_sleeve:
+      - left_upper_arm
+      - right_upper_arm
+      - left_forearm
+      - right_forearm
+    hoodie:
+      - neck
+  lower:
+    base:
+      - pelvis
+      - left_thigh
+      - right_thigh
+    long:
+      - left_calf
+      - right_calf
+  dress:
+    base:
+      - torso
+      - pelvis
+      - left_thigh
+      - right_thigh
+    long:
+      - left_calf
+      - right_calf
+
+loose_keywords:
+  - loose
+  - oversized
+  - puffer
+  - gown
+  - skirt
+  - dress
+  - coat
