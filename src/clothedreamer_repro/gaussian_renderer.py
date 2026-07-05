@@ -61,7 +61,7 @@ class GaussianRenderer:
         yy, xx = torch.meshgrid(coords, coords, indexing="ij")
         grid = torch.stack([xx, yy], dim=-1).view(1, 1, res, res, 2)
         xy = xy.view(batch, -1, 1, 1, 2)
-        sigma = F.softplus(subset.scale.mean(dim=-1)).view(1, -1, 1, 1, 1).clamp(0.006, 0.12)
+        sigma = torch.exp(subset.scale).mean(dim=-1).view(1, -1, 1, 1, 1).clamp(0.006, 0.12)
         dist2 = ((grid - xy) ** 2).sum(dim=-1, keepdim=True)
         weights = torch.exp(-0.5 * dist2 / (sigma**2)) * torch.sigmoid(subset.opacity).view(1, -1, 1, 1, 1)
         colors = torch.sigmoid(subset.color).view(1, -1, 1, 1, 3)

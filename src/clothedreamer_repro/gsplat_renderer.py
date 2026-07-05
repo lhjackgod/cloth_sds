@@ -89,7 +89,7 @@ class GsplatGaussianRenderer:
         res = int(camera.resolution or self.resolution)
         means = self._normalized_means(subset).contiguous()
         quats = F.normalize(subset.rotation, dim=-1, eps=1e-8).contiguous()
-        scales = subset.scale.abs().clamp(1e-4, 0.25).contiguous()
+        scales = torch.exp(subset.scale).clamp(1e-4, 0.25).contiguous()
         opacities = torch.sigmoid(subset.opacity).flatten().contiguous()
         colors = torch.sigmoid(subset.color).contiguous()
         mats = self._camera_matrices(camera, means.device, means.dtype)
@@ -99,7 +99,7 @@ class GsplatGaussianRenderer:
         else:
             backgrounds = torch.full((int(camera.azimuth.numel()), 3), self.background, dtype=means.dtype, device=means.device)
         try:
-            rendered, alpha, _ = gsplat.rasterization(
+            rendered, alpha, info = gsplat.rasterization(
                 means=means,
                 quats=quats,
                 scales=scales,
@@ -136,6 +136,7 @@ class GsplatGaussianRenderer:
             "rgb": rgb.permute(0, 3, 1, 2).contiguous().clamp(0.0, 1.0),
             "depth": depth.permute(0, 3, 1, 2).contiguous().clamp(0.0, 1.0),
             "alpha": alpha.permute(0, 3, 1, 2).contiguous().clamp(0.0, 1.0),
+            "info": info,
         }
 
     def render_all(self, model: GaussianModel, camera: OrbitCamera) -> dict[str, torch.Tensor]:

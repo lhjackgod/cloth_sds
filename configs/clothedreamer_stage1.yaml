@@ -12,6 +12,17 @@ gsplat_rasterize_mode: classic
 total_iters: 20
 batch_size: 1
 lr: 0.02
+means_lr: 0.00016
+scales_lr: 0.005
+opacities_lr: 0.05
+quats_lr: 0.001
+colors_lr: 0.0025
+densify_start: 300
+densify_end: 800
+densify_interval: 100
+grow_grad2d: 0.0002
+grow_scale3d: 0.01
+max_new_gaussians_per_step: 4096
 save_interval: 10
 prune_start: 1700
 prune_end: 2100

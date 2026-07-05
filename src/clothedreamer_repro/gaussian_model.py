@@ -19,6 +19,22 @@ class GaussianSubset:
     color: torch.Tensor
     indices: torch.Tensor
 
+    @property
+    def means(self) -> torch.Tensor:
+        return self.xyz
+
+    @property
+    def log_scales(self) -> torch.Tensor:
+        return self.scale
+
+    @property
+    def quats(self) -> torch.Tensor:
+        return self.rotation
+
+    @property
+    def opacities(self) -> torch.Tensor:
+        return self.opacity.flatten()
+
 
 class GaussianModel(nn.Module):
     def __init__(self, xyz: torch.Tensor, scale: torch.Tensor, rotation: torch.Tensor, opacity: torch.Tensor, color: torch.Tensor, is_body: torch.Tensor) -> None:
@@ -37,6 +53,15 @@ class GaussianModel(nn.Module):
 
     def enable_cloth_optimization(self) -> list[nn.Parameter]:
         return [self.xyz, self.scale, self.rotation, self.opacity, self.color]
+
+    def named_3dgs_parameters(self) -> dict[str, nn.Parameter]:
+        return {
+            "means": self.xyz,
+            "scales": self.scale,
+            "quats": self.rotation,
+            "opacities": self.opacity,
+            "colors": self.color,
+        }
 
     def _subset(self, mask: torch.Tensor) -> GaussianSubset:
         idx = torch.nonzero(mask, as_tuple=False).flatten()
@@ -62,6 +87,10 @@ class GaussianModel(nn.Module):
         keep = self.is_body.clone()
         cloth_idx = torch.nonzero(self.is_cloth, as_tuple=False).flatten()
         keep[cloth_idx] = keep_cloth_mask.to(keep.device).bool()
+        self.keep_gaussians(keep)
+
+    def keep_gaussians(self, keep_mask: torch.Tensor) -> None:
+        keep = keep_mask.to(self.xyz.device).bool()
         with torch.no_grad():
             for name in ("xyz", "scale", "rotation", "opacity", "color"):
                 old = getattr(self, name)
@@ -69,11 +98,31 @@ class GaussianModel(nn.Module):
             self.is_body = self.is_body[keep]
             self.is_cloth = ~self.is_body
 
+    def append_cloth(
+        self,
+        xyz: torch.Tensor,
+        scale: torch.Tensor,
+        rotation: torch.Tensor,
+        opacity: torch.Tensor,
+        color: torch.Tensor,
+    ) -> None:
+        if xyz.numel() == 0:
+            return
+        with torch.no_grad():
+            self.xyz = nn.Parameter(torch.cat([self.xyz.detach(), xyz.detach().clone()], dim=0))
+            self.scale = nn.Parameter(torch.cat([self.scale.detach(), scale.detach().clone()], dim=0))
+            self.rotation = nn.Parameter(torch.cat([self.rotation.detach(), rotation.detach().clone()], dim=0))
+            self.opacity = nn.Parameter(torch.cat([self.opacity.detach(), opacity.detach().clone()], dim=0))
+            self.color = nn.Parameter(torch.cat([self.color.detach(), color.detach().clone()], dim=0))
+            add_body = torch.zeros((xyz.shape[0],), dtype=torch.bool, device=self.is_body.device)
+            self.is_body = torch.cat([self.is_body, add_body], dim=0)
+            self.is_cloth = ~self.is_body
+
     def save_ply(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         xyz = self.xyz.detach().cpu().numpy()
-        scale = self.scale.detach().cpu().numpy()
+        scale = torch.exp(self.scale.detach()).cpu().numpy()
         opacity = torch.sigmoid(self.opacity.detach()).cpu().numpy()
         color = torch.sigmoid(self.color.detach()).cpu().numpy()
         is_body = self.is_body.detach().cpu().numpy().astype(np.uint8)
@@ -98,7 +147,7 @@ class GaussianModel(nn.Module):
         end = lines.index("end_header\n")
         data = np.asarray([[float(v) for v in line.split()] for line in lines[end + 1 :]], dtype=np.float32)
         xyz = torch.as_tensor(data[:, 0:3], device=device)
-        scale = torch.as_tensor(data[:, 3:6], device=device)
+        scale = torch.log(torch.as_tensor(data[:, 3:6], device=device).clamp_min(1e-6))
         opacity = torch.logit(torch.as_tensor(data[:, 6:7], device=device).clamp(1e-4, 1 - 1e-4))
         color = torch.logit(torch.as_tensor(data[:, 7:10] / 255.0, device=device).clamp(1e-4, 1 - 1e-4))
         rot = torch.zeros((len(data), 4), device=device)

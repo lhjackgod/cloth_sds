@@ -27,7 +27,7 @@ def initialize_dcgs(body: BodyMesh, selected_part_ids: list[str], config: dict |
     selected = selected_vertex_mask(body.part_labels, selected_part_ids)
     cloth_xyz, _ = _sample_vertices(body.vertices, body.normals, selected, n_cloth, float(cfg.get("cloth_offset_along_normal", 0.025)))
     xyz = torch.as_tensor(np.concatenate([body_xyz, cloth_xyz], axis=0), dtype=torch.float32, device=device)
-    scale = torch.full((len(xyz), 3), scale_value, dtype=torch.float32, device=device)
+    scale = torch.full((len(xyz), 3), np.log(max(scale_value, 1e-6)), dtype=torch.float32, device=device)
     rotation = torch.zeros((len(xyz), 4), dtype=torch.float32, device=device)
     rotation[:, 0] = 1.0
     opacity = torch.full((len(xyz), 1), -0.2, dtype=torch.float32, device=device)
